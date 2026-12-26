@@ -42,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Unit tests for {@link CompileCommandProcessor}.
  *
- * @author <a href="http://github.com/nicoulaj">Julien Nicoulaud</a>
+ * @author <a href="https://github.com/nicoulaj">Julien Nicoulaud</a>
  */
 class CompileCommandProcessorTest {
 

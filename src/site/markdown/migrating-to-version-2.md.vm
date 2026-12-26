@@ -1,0 +1,61 @@
+#*
+ * compile-command-annotations - https://github.com/nicoulaj/compile-command-annotations
+ * Copyright © 2014-2026 compile-command-annotations contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *#
+Migrating to version 2
+======================
+
+New coordinates
+---------------
+
+The `groupId` changed:
+
+    <dependency>
+      <groupId>io.github.nicoulaj</groupId> <!-- was net.nicoulaj.compile-command-annotations -->
+      <artifactId>compile-command-annotations</artifactId>
+      <version>${project.version}</version>
+      <scope>provided</scope>
+    </dependency>
+
+The Java package is still `net.nicoulaj.compilecommand`, so the source code does not need to change. The library still
+supports Java 8.
+
+This also applies to versions up to 1.2.0, published as `net.ju-n.compile-command-annotations`.
+
+
+More commands take effect
+-------------------------
+
+Version 1 generated wrong signatures for some methods, and the JVM ignored their commands without any error. These commands
+now take effect, so **check the performance of your program again** if you annotated:
+
+* methods with a nested class, like `Map.Entry`, as parameter or return type.
+
+* constructors of inner classes or of enums.
+
+* methods with type annotations on their parameters or return type, depending on the version of `javac`.
+
+
+New warnings
+------------
+
+The annotation processor warns about contradictory annotations, and about options which can prevent recent JVMs from
+starting. See [Warnings](./usage.html) if you use `-Werror`.
+
+
+Java 23 and later
+-----------------
+
+The annotation processor must be enabled explicitly, see [Usage](./usage.html).

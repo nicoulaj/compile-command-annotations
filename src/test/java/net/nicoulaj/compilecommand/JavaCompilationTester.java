@@ -38,7 +38,7 @@ import static javax.tools.StandardLocation.SOURCE_OUTPUT;
 /**
  * Java compiler for testing.
  *
- * @author <a href="http://github.com/nicoulaj">Julien Nicoulaud</a>
+ * @author <a href="https://github.com/nicoulaj">Julien Nicoulaud</a>
  */
 public final class JavaCompilationTester {
 

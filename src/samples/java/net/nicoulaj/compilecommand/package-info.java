@@ -17,7 +17,7 @@
 /**
  * {@link javax.annotation.processing.Processor} that generates a <code>hotspot_compiler</code> file for using with <code>-XX:CompileCommandFile</code>.
  *
- * @author <a href="http://github.com/nicoulaj">Julien Nicoulaud</a>
- * @see <a href="http://docs.oracle.com/javase/8/docs/technotes/tools/unix/java.html"><code>CompileCommand</code>/<code>CompileCommandFile</code> documentation</a>
+ * @author <a href="https://github.com/nicoulaj">Julien Nicoulaud</a>
+ * @see <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html"><code>CompileCommand</code>/<code>CompileCommandFile</code> documentation</a>
  */
 package net.nicoulaj.compilecommand;

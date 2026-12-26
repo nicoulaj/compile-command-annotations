@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
  * Utility for integration test asserts..
  * <p>See {@code src/main/it/projects/.../postbuild.groovy} scripts.</p>
  *
- * @author <a href="http://github.com/nicoulaj">Julien Nicoulaud</a>
+ * @author <a href="https://github.com/nicoulaj">Julien Nicoulaud</a>
  * @see <a href="http://maven.apache.org/plugins/maven-invoker-plugin/examples/post-build-script.html">
  * maven-invoker-plugin post-build script invocation</a>
  */

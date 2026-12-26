@@ -1,0 +1,125 @@
+#*
+ * compile-command-annotations - https://github.com/nicoulaj/compile-command-annotations
+ * Copyright © 2014-2026 compile-command-annotations contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *#
+Usage
+=====
+
+Add the dependency
+------------------
+
+The annotations are only needed at compile time. With Maven:
+
+    <dependencies>
+      <dependency>
+        <groupId>${project.groupId}</groupId>
+        <artifactId>${project.artifactId}</artifactId>
+        <version>${project.version}</version>
+        <scope>provided</scope>
+      </dependency>
+    </dependencies>
+
+For Gradle, see [the dedicated page](./gradle.html).
+
+
+Enable the annotation processor
+-------------------------------
+
+Since Java 23, `javac` does not run the annotation processors of the classpath by default, so **the file is not generated,
+without any error**. Declare the processor explicitly, this works with all versions of Java:
+
+    <plugin>
+      <artifactId>maven-compiler-plugin</artifactId>
+      <configuration>
+        <annotationProcessorPaths>
+          <path>
+            <groupId>${project.groupId}</groupId>
+            <artifactId>${project.artifactId}</artifactId>
+            <version>${project.version}</version>
+          </path>
+        </annotationProcessorPaths>
+      </configuration>
+    </plugin>
+
+If you use other annotation processors, they must be listed there too. Without Maven, pass
+`-processor net.nicoulaj.compilecommand.CompileCommandProcessor` to `javac`, or `-proc:full` since Java 21.
+
+
+Annotate methods
+----------------
+
+| Annotation | Effect |
+|---|---|
+| `@Inline` | Force the inlining of the method |
+| `@DontInline` | Prevent the inlining of the method |
+| `@Exclude` | Never compile nor inline the method |
+| `@CompileOnly` | Only compile the methods with this annotation |
+| `@Print` | Print the generated code, disassembled if the `hsdis` library is available |
+| `@Log` | Only log the compilation of the methods with this annotation, requires `-XX:+LogCompilation` |
+| `@Break` | Set a breakpoint at the start of the compilation of the method, to debug the JVM |
+| `@Option`, `@Options` | Set other options, see below |
+| `@Quiet` | Do not print the commands when the JVM starts, for the whole file |
+
+See the [samples](${project.scm.url}/tree/master/src/samples/java/net/nicoulaj/compilecommand).
+
+
+Run the program
+---------------
+
+The file is generated at `META-INF/hotspot_compiler`, in the classes directory. The JVM does not load it by itself:
+
+    java -XX:CompileCommandFile=target/classes/META-INF/hotspot_compiler ...
+
+The JVM prints the commands it loads, unless `@Quiet` is used. To check their effect on inlining, add
+`-XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining`.
+
+
+Options
+-------
+
+`java -XX:CompileCommand=help` prints the options supported by recent JVMs:
+
+    @Option("Vectorize")
+
+    @Option("intx MaxNodeLimit 100000") // options which are not booleans need their type
+
+Be careful, **the JVM may not start** with a file containing:
+
+* since Java 22, an option which does not exist in this version of the JVM.
+
+* since Java 25, a diagnostic option, unless `-XX:+UnlockDiagnosticVMOptions` is set. These options are `ControlIntrinsic`,
+  `IncrementalInlineForceCleanup`, `PrintAssembly`, `PrintCompilation2`, `PrintInlining`, `PrintIntrinsics`,
+  `PrintNMethods`, `PrintOptoAssembly`, `RepeatCompilation` and `TraceSpilling`.
+
+
+Warnings
+--------
+
+The annotation processor warns about diagnostic options, and about contradictory annotations like `@Inline` with
+`@DontInline`. To disable these warnings for a method or a class:
+
+    @SuppressWarnings("compile-command")
+
+
+Configuration
+-------------
+
+These options can be passed to `javac` with `-A<name>=<value>`:
+
+| Name | Description | Default |
+|---|---|---|
+| `compile.command.file.output.path` | Path of the generated file, in the classes directory | `META-INF/hotspot_compiler` |
+| `compile.command.file.output.charset` | Encoding of the generated file | `UTF-8` |
+| `compile.command.incremental.output` | Directory where to generate one file per command, for [incremental compilation](./gradle.html) | |

@@ -27,9 +27,9 @@ import static java.lang.annotation.RetentionPolicy.SOURCE;
 /**
  * Exclude all methods from just in time compilation except for the specified method.
  *
- * @author <a href="http://github.com/nicoulaj">Julien Nicoulaud</a>
- * @see <a href="http://nicoulaj.github.com/compile-command-annotations">Hotspot compiler hints generator documentation</a>
- * @see <a href="http://docs.oracle.com/javase/8/docs/technotes/tools/unix/java.html"><code>CompileCommand</code>/<code>CompileCommandFile</code> documentation</a>
+ * @author <a href="https://github.com/nicoulaj">Julien Nicoulaud</a>
+ * @see <a href="https://nicoulaj.github.io/compile-command-annotations">compile-command-annotations documentation</a>
+ * @see <a href="https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html"><code>CompileCommand</code>/<code>CompileCommandFile</code> documentation</a>
  */
 @Documented
 @Retention(SOURCE)

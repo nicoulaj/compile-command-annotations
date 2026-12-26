@@ -1,6 +1,6 @@
 #*
- * Hotspot compile command annotations - http://compile-command-annotations.nicoulaj.net
- * Copyright © 2014-2019 Hotspot compile command annotations contributors
+ * compile-command-annotations - https://github.com/nicoulaj/compile-command-annotations
+ * Copyright © 2014-2026 compile-command-annotations contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,100 +17,31 @@
 Introduction
 ------------
 
-The [Hotspot JVM](http://www.oracle.com/technetwork/java/javase/tech/index-jsp-136373.html) allows to provide a command file for the JIT compiler (see [-XX:CompileCommandFile](http://docs.oracle.com/javase/8/docs/technotes/tools/unix/java.html)).
+The HotSpot JVM accepts a file of commands for its JIT compiler, to force or prevent the inlining or the compilation of
+some methods, for instance. See
+[`-XX:CompileCommandFile`](https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html).
 
-Using this project, you can generate this file automatically from annotations in the source code.
+This annotation processor generates this file from annotations in the source code:
+
+    @Inline
+    public void method01() {
+    }
+
+[Get started](./usage.html)
 
 
 Disclaimer
 ----------
 
-The Hotspot JIT does a tremendous work optimizing your code, don't see this as "@Inline for the masses" : this is not a cheap way to make your code faster.
+The HotSpot JIT compiler does a tremendous work optimizing your code. This is not "`@Inline` for the masses", nor a cheap
+way to make your code faster.
 
-Also, this is not portable and uses an internal feature of the Hotspot JVM.
+This is not portable either: it relies on an internal feature of the HotSpot JVM.
 
 Only use this if you know what you are doing and have a good reason to.
 
 
-Usage
------
+Requirements
+------------
 
- * Add the jar to your compilation classpath (or grab it directly at [Maven central repository](http://search.maven.org/#search%7Cga%7C1%7Ca%3A%22${project.artifactId}%22)):
-
-        <dependencies>
-          <dependency>
-            <groupId>${project.groupId}</groupId>
-            <artifactId>${project.artifactId}</artifactId>
-            <version>${project.version}</version>
-            <optional>true</optional>
-          </dependency>
-        </dependencies>
-
- * Add annotations in your source code :
-
-        @Inline
-        public void method01() {
-        }
-
-       See [samples](${project.scm.url}/tree/master/src/samples/java/net/nicoulaj/compilecommand) and [integration tests](${project.scm.url}/tree/master/src/it/tests).
-
- * When your program is compiled, the file is generated at `META-INF/hotspot_compiler`
-
- * You can then run your program using the compile command file:
-
-        java -XX:CompileCommandFile:target/classes/META-INF/hotspot_compiler ...
-
-
-Incremental compilation support for Gradle
-------------------------------------------
-
-Incremental compilation in Gradle with this annotation processor requires a few tweaks to work properly.
-The compile-command-annotations-processor needs to write multiple files to be compatible with incremental
-compilation. This is enabled with the `-Acompile.command.incremental.output=COMPILE_COMMAND_INCREMENTAL`
-compiler option. Gradle can then associate and manage these files produced by compile-command-annotations
-with the Java source files. A helper task is then needed to merge all these files into a single
-`hotspot_compiler` file that can be consumed by a compatible JVM.
-
-In your module's `build.gradle`:
-
-        buildscript {
-            // note: omitting mandatory repository configuration in this snippet
-            dependencies {
-                classpath("net.nicoulaj.compile-command-annotations:compile-command-annotations:1.2.3")
-            }
-        }
-
-        import net.nicoulaj.compilecommand.IncrementalCompilationHelper
-
-        dependencies {
-            annotationProcessor("net.nicoulaj.compile-command-annotations:compile-command-annotations:1.2.3")
-            compileOnly("net.nicoulaj.compile-command-annotations:compile-command-annotations:1.2.3")
-        }
-
-        // Have a task that takes the incremental files and merges these into a single hotspot_compiler file.
-        // The helper method IncrementalCompilationHelper.mergeIncrementalFiles ensures that the result file
-        // is deterministic and that the (optional) 'quiet command' is the first in the output file.
-        tasks.register("copyHotspotCompiler", DefaultTask) { DefaultTask t ->
-            t.inputs.files(fileTree("${sourceSets.main.java.outputDir}/COMPILE_COMMAND_INCREMENTAL"))
-            t.outputs.file("conf/hotspot_compiler")
-            t.doLast({
-                IncrementalCompilationHelper.mergeIncrementalFiles(file("${sourceSets.main.java.outputDir}/COMPILE_COMMAND_INCREMENTAL"), file("conf/hotspot_compiler"))
-            })
-        }
-
-        tasks.named("compileJava") { JavaCompile t ->
-            // Tell the compile-command-annotations-processor to write the incremental files
-            // to the COMPILE_COMMAND_INCREMENTAL directory.
-            t.options.compilerArgs += ["-Acompile.command.incremental.output=COMPILE_COMMAND_INCREMENTAL"]
-            t.finalizedBy(tasks.named("copyHotspotCompiler"))
-        }
-
-        // exclude the COMPILE_COMMAND_INCREMENTAL directory from the generated jar
-        tasks.named("jar") { Jar t ->
-            t.exclude("COMPILE_COMMAND_INCREMENTAL/**")
-        }
-
-
-Gradle will fall back to full compilation without these tweaks, because incremental compilation needs exactly one
-"element" in the source tree for every output file. Since without these tweaks the single `hotspot_compiler` file
-would have 0 elements, incremental compilation would not work.
+Java 8 or later. The commands are tested with HotSpot from Java 8 to 27.
