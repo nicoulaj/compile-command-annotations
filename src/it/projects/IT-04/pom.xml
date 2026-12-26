@@ -19,11 +19,11 @@
 -->
 <project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xmlns="http://maven.apache.org/POM/4.0.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>net.nicoulaj.compile-command-annotations.it</groupId>
-  <artifactId>IT-03</artifactId>
+  <artifactId>IT-04</artifactId>
   <version>1.0-SNAPSHOT</version>
 
   <dependencies>
@@ -45,8 +45,11 @@
         <artifactId>maven-compiler-plugin</artifactId>
         <version>@maven-compiler-plugin.version@</version>
         <configuration>
-          <source>@java.level@</source>
-          <target>@java.level@</target>
+          <release>@java.level@</release>
+          <proc>full</proc>
+          <compilerArgs>
+            <arg>-Acompile.command.file.output.path=my-compile-command-file</arg>
+          </compilerArgs>
         </configuration>
       </plugin>
       <plugin>
@@ -65,11 +68,10 @@
               <arguments>
                 <argument>-XX:+UnlockDiagnosticVMOptions</argument>
                 <argument>-XX:+PrintInlining</argument>
-                <argument>-XX:+LogCompilation</argument>
-                <argument>-XX:CompileCommandFile=${project.build.outputDirectory}/META-INF/hotspot_compiler</argument>
+                <argument>-XX:CompileCommandFile=${project.build.outputDirectory}/my-compile-command-file</argument>
                 <argument>-classpath</argument>
                 <classpath/>
-                <argument>net.nicoulaj.compilecommand.IT03</argument>
+                <argument>net.nicoulaj.compilecommand.IT04</argument>
               </arguments>
             </configuration>
           </execution>

@@ -19,8 +19,12 @@ import net.nicoulaj.compilecommand.ITAssert
 try {
     helper = new ITAssert(basedir, localRepositoryPath, context)
 
-    // Check build traces
-    helper.assertBuildLogContains("UnsupportedEncodingException")
+    // Check hotspot_compiler file
+    helper.assertFileIsNotEmpty("target/classes/my-compile-command-file")
+
+    // Check startup traces
+    helper.assertBuildLogDoesNotContain("An error occurred during parsing")
+    helper.assertBuildLogContains(": inline net/nicoulaj/compilecommand/IT04.<init>")
 
 } catch (Exception e) {
     System.err.println(e.getMessage())

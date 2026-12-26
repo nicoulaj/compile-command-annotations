@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 
-    Hotspot compile command annotations - http://compile-command-annotations.nicoulaj.net
-    Copyright © 2014-2019 Hotspot compile command annotations contributors
+    checksum-maven-plugin - https://github.com/nicoulaj/checksum-maven-plugin
+    Copyright © 2010-2026 checksum-maven-plugin contributors
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -18,6 +18,13 @@
 
 -->
 <settings>
+  <mirrors>
+    <mirror>
+      <mirrorOf>central</mirrorOf>
+      <name>central</name>
+      <url>https://repo.maven.apache.org/maven2/</url>
+    </mirror>
+  </mirrors>
   <profiles>
     <profile>
       <id>it-repo</id>

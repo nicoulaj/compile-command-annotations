@@ -22,10 +22,10 @@ import java.io.File;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.nio.charset.Charset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import static com.google.common.collect.Iterables.toArray;
 import static java.lang.System.nanoTime;
 import static java.util.Arrays.asList;
 import static java.util.Collections.singleton;
@@ -81,6 +81,10 @@ public final class JavaCompilationTester {
             throw new RuntimeException("Failed setting up compilation output directories", e);
         }
 
+        // Since Java 23, javac does not run the processors of the classpath unless told to.
+        final List<String> allOptions = new ArrayList<>(asList("-processor", CompileCommandProcessor.class.getName()));
+        options.forEach(allOptions::add);
+
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
         OutputStreamWriter out = new OutputStreamWriter(stream);
         try {
@@ -88,9 +92,9 @@ public final class JavaCompilationTester {
             final CompilationTask task = COMPILER.getTask(out,
                                                           fileManager,
                                                           collector,
-                                                          options,
+                                                          allOptions,
                                                           null,
-                                                          fileManager.getJavaFileObjects(toArray(sources, String.class)));
+                                                          fileManager.getJavaFileObjectsFromStrings(sources));
 
             final Boolean successful = task.call();
 

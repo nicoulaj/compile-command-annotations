@@ -1,4 +1,4 @@
-/*
+/**
  * Hotspot compile command annotations - http://compile-command-annotations.nicoulaj.net
  * Copyright © 2014-2019 Hotspot compile command annotations contributors
  *
@@ -14,36 +14,23 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package net.nicoulaj.compilecommand;
+import net.nicoulaj.compilecommand.ITAssert
 
-import net.nicoulaj.compilecommand.annotations.*;
+try {
+    helper = new ITAssert(basedir, localRepositoryPath, context)
 
-@Quiet
-public class IT03 {
+    // Check hotspot_compiler file
+    helper.assertFileIsNotEmpty("target/classes/META-INF/hotspot_compiler")
 
-    @Exclude
-    public IT03() {
-    }
+    // Check startup traces
+    helper.assertBuildLogDoesNotContain("An error occurred during parsing")
+    helper.assertBuildLogDoesNotContain(": exclude net/nicoulaj/compilecommand/IT03.<init>")
 
-    public static void main(String... args) {
-        for (int i = 0; i < 100000; i++) {
-            final IT03 it = new IT03();
-            it.method01();
-            it.method02();
-        }
-    }
+    // Check PrintInlining/LogCompilation traces
+    helper.assertBuildLogContains("net.nicoulaj.compilecommand.IT03::<init> (5 bytes)")
+    helper.assertBuildLogContains("Compiled method")
 
-    @Print
-    @Log
-    @Options({
-        "UseSuperWord",
-        "PrintIntrinsics",
-        "EliminateAutoBox"
-    })
-    private void method01() {
-    }
-
-    @Option("UseSuperWord")
-    private void method02() {
-    }
+} catch (Exception e) {
+    System.err.println(e.getMessage())
+    return false;
 }

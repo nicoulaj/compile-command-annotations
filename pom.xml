@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 
-    Hotspot compile command annotations - http://compile-command-annotations.nicoulaj.net
-    Copyright © 2014-2019 Hotspot compile command annotations contributors
+    compile-command-annotations - https://github.com/nicoulaj/compile-command-annotations
+    Copyright © 2014-2026 compile-command-annotations contributors
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -17,99 +17,240 @@
     limitations under the License.
 
 -->
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
-
-  <parent>
-    <groupId>net.nicoulaj</groupId>
-    <artifactId>parent</artifactId>
-    <version>60</version>
-  </parent>
 
   <groupId>net.nicoulaj.compile-command-annotations</groupId>
   <artifactId>compile-command-annotations</artifactId>
-  <version>1.2.4-SNAPSHOT</version>
+  <version>2.0.0-SNAPSHOT</version>
 
-  <name>Hotspot compile command annotations</name>
+  <name>compile-command-annotations</name>
+  <description>Annotation based configuration file generator for the HotSpot JVM JIT compiler.</description>
+  <url>https://nicoulaj.github.io/compile-command-annotations</url>
   <inceptionYear>2014</inceptionYear>
-  <description>Annotation based configuration file generator for the Hotspot JVM JIT compiler.</description>
-  <url>http://compile-command-annotations.nicoulaj.net</url>
+  <organization>
+    <name>compile-command-annotations contributors</name>
+    <url>https://github.com/nicoulaj/compile-command-annotations</url>
+  </organization>
+
+  <licenses>
+    <license>
+      <name>Apache-2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+
+  <developers>
+    <developer>
+      <id>nicoulaj</id>
+      <name>Julien Nicoulaud</name>
+      <email>julien.nicoulaud@gmail.com</email>
+      <url>https://github.com/nicoulaj</url>
+    </developer>
+  </developers>
 
   <scm>
-    <url>http://github.com/nicoulaj/compile-command-annotations</url>
-    <connection>scm:git:git@github.com:nicoulaj/compile-command-annotations.git</connection>
+    <url>https://github.com/nicoulaj/compile-command-annotations</url>
+    <connection>scm:git:https://github.com/nicoulaj/compile-command-annotations.git</connection>
     <developerConnection>scm:git:git@github.com:nicoulaj/compile-command-annotations.git</developerConnection>
     <tag>HEAD</tag>
   </scm>
 
   <issueManagement>
-    <system>Github</system>
-    <url>http://github.com/nicoulaj/compile-command-annotations/issues</url>
+    <system>GitHub</system>
+    <url>https://github.com/nicoulaj/compile-command-annotations/issues</url>
   </issueManagement>
 
   <ciManagement>
-    <system>Travis CI</system>
-    <url>http://travis-ci.org/nicoulaj/compile-command-annotations</url>
+    <system>GitHub</system>
+    <url>https://github.com/nicoulaj/compile-command-annotations/actions</url>
   </ciManagement>
 
-  <distributionManagement>
-    <site>
-      <id>github</id>
-      <url>gitsite:git@github.com/nicoulaj/compile-command-annotations.git</url>
-    </site>
-  </distributionManagement>
-
   <properties>
-    <license>apache_v2</license>
+
+    <!-- Minimum Java version supported by the library -->
+    <java.level>8</java.level>
+
+    <!-- Minimum versions required by the build -->
+    <build.java.version>17</build.java.version>
+    <build.maven.version>3.9.0</build.maven.version>
+
+    <!-- Dependencies -->
+    <junit.version>6.1.3</junit.version>
+
+    <!-- Plugins -->
+    <build-helper-maven-plugin.version>3.9.0</build-helper-maven-plugin.version>
+    <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
+    <doxia-module-markdown.version>2.2.0</doxia-module-markdown.version>
+    <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
+    <groovy.version>6.0.2</groovy.version>
+    <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
+    <license-maven-plugin.version>5.1.2</license-maven-plugin.version>
+    <maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
+    <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
+    <maven-deploy-plugin.version>3.2.0</maven-deploy-plugin.version>
+    <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
+    <maven-fluido-skin.version>2.1.0</maven-fluido-skin.version>
+    <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
+    <maven-install-plugin.version>3.2.0</maven-install-plugin.version>
+    <maven-invoker-plugin.version>3.10.1</maven-invoker-plugin.version>
+    <maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
+    <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
+    <maven-jxr-plugin.version>3.6.0</maven-jxr-plugin.version>
+    <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
+    <maven-project-info-reports-plugin.version>3.9.0</maven-project-info-reports-plugin.version>
+    <maven-release-plugin.version>3.3.1</maven-release-plugin.version>
+    <maven-resources-plugin.version>3.5.0</maven-resources-plugin.version>
+    <maven-site-plugin.version>3.22.0</maven-site-plugin.version>
+    <maven-source-plugin.version>3.5.0</maven-source-plugin.version>
+    <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
+
+    <!-- Build settings -->
     <debug>false</debug>
-    <java.level>1.8</java.level>
-    <guava.version>29.0-jre</guava.version>
-    <assertj-core.version>3.16.1</assertj-core.version>
-    <commons-io.version>2.7</commons-io.version>
+    <maven.compiler.release>${java.level}</maven.compiler.release>
+    <maven.compiler.testRelease>${build.java.version}</maven.compiler.testRelease>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.build.outputTimestamp>2026-12-26T00:00:00Z</project.build.outputTimestamp>
+
+    <!-- Integration tests run in parallel against the same local repository, which requires file locks -->
+    <invoker.parallelThreads>4</invoker.parallelThreads>
+    <invoker.mavenOpts>-XX:TieredStopAtLevel=1 -XX:+UseSerialGC -Daether.syncContext.named.factory=file-lock -Daether.syncContext.named.nameMapper=file-gav -Daether.named.file-lock.deleteLockFiles=false</invoker.mavenOpts>
+
   </properties>
 
   <dependencies>
     <dependency>
-      <groupId>org.testng</groupId>
-      <artifactId>testng</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>com.google.guava</groupId>
-      <artifactId>guava</artifactId>
-      <version>${guava.version}</version>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>commons-io</groupId>
-      <artifactId>commons-io</artifactId>
-      <version>${commons-io.version}</version>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.assertj</groupId>
-      <artifactId>assertj-core</artifactId>
-      <version>${assertj-core.version}</version>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
       <scope>test</scope>
     </dependency>
   </dependencies>
 
   <build>
+
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <artifactId>maven-clean-plugin</artifactId>
+          <version>${maven-clean-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-resources-plugin</artifactId>
+          <version>${maven-resources-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>${maven-compiler-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>${maven-surefire-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-jar-plugin</artifactId>
+          <version>${maven-jar-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-install-plugin</artifactId>
+          <version>${maven-install-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-deploy-plugin</artifactId>
+          <version>${maven-deploy-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-javadoc-plugin</artifactId>
+          <version>${maven-javadoc-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-site-plugin</artifactId>
+          <version>${maven-site-plugin.version}</version>
+          <dependencies>
+            <dependency>
+              <groupId>org.apache.maven.doxia</groupId>
+              <artifactId>doxia-module-markdown</artifactId>
+              <version>${doxia-module-markdown.version}</version>
+            </dependency>
+          </dependencies>
+        </plugin>
+        <plugin>
+          <groupId>com.mycila</groupId>
+          <artifactId>license-maven-plugin</artifactId>
+          <version>${license-maven-plugin.version}</version>
+          <configuration>
+            <licenseSets>
+              <licenseSet>
+                <header>${project.basedir}/etc/license/header.txt</header>
+                <properties>
+                  <year>2026</year>
+                </properties>
+                <includes>
+                  <include>src/**/*.java</include>
+                  <include>src/**/*.groovy</include>
+                  <include>src/**/*.properties</include>
+                  <include>src/**/*.xml</include>
+                  <include>pom.xml</include>
+                </includes>
+              </licenseSet>
+            </licenseSets>
+            <mapping>
+              <java>SLASHSTAR_STYLE</java>
+            </mapping>
+          </configuration>
+        </plugin>
+        <plugin>
+          <artifactId>maven-release-plugin</artifactId>
+          <version>${maven-release-plugin.version}</version>
+          <configuration>
+            <!-- Run by the release task of mise.toml, which pushes, see CONTRIBUTING.md -->
+            <pushChanges>false</pushChanges>
+            <signTag>true</signTag>
+            <tagNameFormat>@{project.version}</tagNameFormat>
+            <scmReleaseCommitComment>chore(release): @{releaseLabel}</scmReleaseCommitComment>
+            <scmDevelopmentCommitComment>chore(release): prepare next version</scmDevelopmentCommitComment>
+          </configuration>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+
     <plugins>
+      <plugin>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <version>${maven-enforcer-plugin.version}</version>
+        <executions>
+          <execution>
+            <id>enforce-build-environment</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <requireMavenVersion>
+                  <version>[${build.maven.version},)</version>
+                </requireMavenVersion>
+                <requireJavaVersion>
+                  <version>[${build.java.version},)</version>
+                </requireJavaVersion>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <artifactId>maven-compiler-plugin</artifactId>
         <configuration>
-          <source>${java.level}</source>
-          <target>${java.level}</target>
-          <compilerArgument>-proc:none</compilerArgument>
+          <proc>none</proc> <!-- do not run the processor on itself -->
         </configuration>
       </plugin>
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>build-helper-maven-plugin</artifactId>
+        <version>${build-helper-maven-plugin.version}</version>
         <executions>
           <execution>
-            <id>add-additional-test-source-roots</id>
+            <id>add-samples</id>
             <phase>generate-test-sources</phase>
             <goals>
               <goal>add-test-source</goal>
@@ -124,70 +265,259 @@
       </plugin>
       <plugin>
         <artifactId>maven-invoker-plugin</artifactId>
-        <configuration>
-          <debug>${debug}</debug>
-          <skipInstallation>${skipTests}</skipInstallation>
-          <skipInvocation>${skipTests}</skipInvocation>
-          <localRepositoryPath>${project.build.directory}/it/local-repository</localRepositoryPath>
-          <showErrors>true</showErrors>
-          <settingsFile>src/it/settings.xml</settingsFile>
-          <projectsDirectory>src/it/tests</projectsDirectory>
-          <pomIncludes>
-            <pomInclude>*/pom.xml</pomInclude>
-          </pomIncludes>
-          <cloneProjectsTo>${project.build.directory}/it/tests</cloneProjectsTo>
-          <reportsDirectory>${project.build.directory}/it/reports</reportsDirectory>
-          <addTestClassPath>true</addTestClassPath>
-          <selectorScript>selector.bsh</selectorScript>
-          <goals>
-            <goal>clean</goal>
-            <goal>install</goal>
-          </goals>
-        </configuration>
+        <version>${maven-invoker-plugin.version}</version>
+        <dependencies>
+          <!-- The version used by the plugin does not support Java 27 -->
+          <dependency>
+            <groupId>org.apache.groovy</groupId>
+            <artifactId>groovy</artifactId>
+            <version>${groovy.version}</version>
+          </dependency>
+          <dependency>
+            <groupId>org.apache.groovy</groupId>
+            <artifactId>groovy-json</artifactId>
+            <version>${groovy.version}</version>
+          </dependency>
+          <dependency>
+            <groupId>org.apache.groovy</groupId>
+            <artifactId>groovy-xml</artifactId>
+            <version>${groovy.version}</version>
+          </dependency>
+        </dependencies>
         <executions>
           <execution>
             <id>run-integration-tests</id>
             <goals>
               <goal>install</goal>
-              <goal>run</goal>
+              <goal>integration-test</goal>
+              <goal>verify</goal>
             </goals>
           </execution>
         </executions>
+        <configuration>
+          <localRepositoryPath>${project.build.directory}/it/local-repository</localRepositoryPath>
+          <showErrors>${debug}</showErrors>
+          <debug>${debug}</debug>
+          <settingsFile>${project.basedir}/src/it/settings.xml</settingsFile>
+          <projectsDirectory>${project.basedir}/src/it/projects</projectsDirectory>
+          <pomIncludes>
+            <pomInclude>**/pom.xml</pomInclude>
+          </pomIncludes>
+          <cloneProjectsTo>${project.build.directory}/it/projects</cloneProjectsTo>
+          <cloneClean>true</cloneClean>
+          <reportsDirectory>${project.build.directory}/it/reports</reportsDirectory>
+          <addTestClassPath>true</addTestClassPath>
+          <streamLogsOnFailures>true</streamLogsOnFailures>
+          <goals>
+            <goal>clean</goal>
+            <goal>install</goal>
+          </goals>
+        </configuration>
       </plugin>
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
+        <version>${jacoco-maven-plugin.version}</version>
         <executions>
           <execution>
-            <id>pre-unit-test</id>
+            <id>setup-coverage-unit-tests</id>
             <goals>
               <goal>prepare-agent</goal>
             </goals>
           </execution>
           <execution>
-            <id>post-unit-test</id>
-            <goals>
-              <goal>report</goal>
-            </goals>
-          </execution>
-          <execution>
-            <id>pre-integration-test</id>
+            <id>setup-coverage-integration-tests</id>
             <goals>
               <goal>prepare-agent-integration</goal>
             </goals>
             <configuration>
               <propertyName>invoker.mavenOpts</propertyName>
+              <includes>
+                <include>net/nicoulaj/**</include>
+              </includes>
             </configuration>
           </execution>
           <execution>
-            <id>post-integration-test</id>
+            <id>merge-coverage</id>
+            <phase>post-integration-test</phase>
             <goals>
-              <goal>report-integration</goal>
+              <goal>merge</goal>
             </goals>
+            <configuration>
+              <fileSets>
+                <fileSet>
+                  <directory>${project.build.directory}</directory>
+                  <includes>
+                    <include>jacoco*.exec</include>
+                  </includes>
+                </fileSet>
+              </fileSets>
+              <destFile>${project.build.directory}/jacoco-all.exec</destFile>
+            </configuration>
+          </execution>
+          <execution>
+            <id>report-coverage</id>
+            <phase>post-integration-test</phase>
+            <goals>
+              <goal>report</goal>
+            </goals>
+            <configuration>
+              <dataFile>${project.build.directory}/jacoco-all.exec</dataFile>
+              <outputDirectory>${project.reporting.outputDirectory}/jacoco</outputDirectory>
+            </configuration>
           </execution>
         </executions>
       </plugin>
     </plugins>
+
   </build>
+
+  <profiles>
+
+    <!-- Increase verbosity -->
+    <profile>
+      <id>debug</id>
+      <properties>
+        <debug>true</debug>
+      </properties>
+    </profile>
+
+    <!-- Skip tests -->
+    <profile>
+      <id>skip-tests</id>
+      <activation>
+        <property>
+          <name>skipTests</name>
+        </property>
+      </activation>
+      <properties>
+        <invoker.skip>true</invoker.skip>
+      </properties>
+    </profile>
+
+    <!-- Build, sign and publish to Maven Central, see CONTRIBUTING.md -->
+    <profile>
+      <id>release</id>
+      <build>
+        <plugins>
+          <plugin>
+            <artifactId>maven-source-plugin</artifactId>
+            <version>${maven-source-plugin.version}</version>
+            <executions>
+              <execution>
+                <id>attach-sources</id>
+                <goals>
+                  <goal>jar-no-fork</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <artifactId>maven-javadoc-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>attach-javadocs</id>
+                <goals>
+                  <goal>jar</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <artifactId>maven-gpg-plugin</artifactId>
+            <version>${maven-gpg-plugin.version}</version>
+            <executions>
+              <execution>
+                <id>sign-artifacts</id>
+                <goals>
+                  <goal>sign</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.sonatype.central</groupId>
+            <artifactId>central-publishing-maven-plugin</artifactId>
+            <version>${central-publishing-maven-plugin.version}</version>
+            <extensions>true</extensions>
+            <configuration>
+              <publishingServerId>central</publishingServerId>
+              <autoPublish>false</autoPublish>
+              <waitUntil>validated</waitUntil>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+
+  </profiles>
+
+  <!-- Reporting and site -->
+  <reporting>
+    <plugins>
+      <plugin>
+        <artifactId>maven-project-info-reports-plugin</artifactId>
+        <version>${maven-project-info-reports-plugin.version}</version>
+        <reportSets>
+          <reportSet>
+            <reports>
+              <report>dependencies</report>
+              <report>dependency-info</report>
+              <report>issue-management</report>
+              <report>licenses</report>
+              <report>scm</report>
+              <report>team</report>
+            </reports>
+          </reportSet>
+        </reportSets>
+      </plugin>
+      <plugin>
+        <artifactId>maven-javadoc-plugin</artifactId>
+        <reportSets>
+          <reportSet>
+            <reports>
+              <report>javadoc</report>
+            </reports>
+          </reportSet>
+        </reportSets>
+      </plugin>
+      <plugin>
+        <artifactId>maven-jxr-plugin</artifactId>
+        <version>${maven-jxr-plugin.version}</version>
+        <reportSets>
+          <reportSet>
+            <reports>
+              <report>jxr</report>
+            </reports>
+          </reportSet>
+        </reportSets>
+      </plugin>
+      <plugin>
+        <artifactId>maven-surefire-report-plugin</artifactId>
+        <version>${maven-surefire-plugin.version}</version>
+        <configuration>
+          <linkXRef>false</linkXRef> <!-- the sources of tests are not published -->
+        </configuration>
+        <reportSets>
+          <reportSet>
+            <reports>
+              <report>report-only</report>
+            </reports>
+          </reportSet>
+        </reportSets>
+      </plugin>
+      <plugin>
+        <artifactId>maven-pmd-plugin</artifactId>
+        <version>${maven-pmd-plugin.version}</version>
+        <reportSets>
+          <reportSet>
+            <reports>
+              <report>pmd</report>
+            </reports>
+          </reportSet>
+        </reportSets>
+      </plugin>
+    </plugins>
+  </reporting>
 
 </project>

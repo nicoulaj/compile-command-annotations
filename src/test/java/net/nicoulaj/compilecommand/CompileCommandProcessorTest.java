@@ -16,66 +16,44 @@
  */
 package net.nicoulaj.compilecommand;
 
-import org.testng.annotations.DataProvider;
-import org.testng.annotations.Test;
+import net.nicoulaj.compilecommand.JavaCompilationTester.Report;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
-import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
+import java.nio.file.Path;
+import java.util.stream.Stream;
 
-import static com.google.common.collect.ObjectArrays.concat;
-import static java.util.Arrays.sort;
 import static net.nicoulaj.compilecommand.CompileCommandProcessor.COMPILE_COMMAND_FILE_PATH_DEFAULT;
-import static net.nicoulaj.compilecommand.JavaCompilationTester.Report;
-import static org.apache.commons.io.FilenameUtils.getBaseName;
-import static org.apache.commons.io.FilenameUtils.getExtension;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.assertTrue;
+import static net.nicoulaj.compilecommand.TestCases.readFile;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Unit tests for {@link CompileCommandProcessor}.
  *
  * @author <a href="http://github.com/nicoulaj">Julien Nicoulaud</a>
  */
-public final class CompileCommandProcessorTest {
+class CompileCommandProcessorTest {
 
     private static final JavaCompilationTester JAVAC = new JavaCompilationTester();
 
-    private static final File SAMPLES_SOURCES = new File("src/samples/java/net/nicoulaj/compilecommand");
-
-    private static final File SAMPLES_RESOURCES = new File("src/samples/resources/net/nicoulaj/compilecommand");
-
-    private static final File TEST_CASES_SOURCES = new File("src/test/java/net/nicoulaj/compilecommand/testcases");
-
-    private static final File TEST_CASES_RESOURCES = new File("src/test/resources/net/nicoulaj/compilecommand/testcases");
-
-    @DataProvider
-    public Object[][] testcases() throws IOException {
-        return concat(getDataProvider(TEST_CASES_SOURCES, TEST_CASES_RESOURCES),
-                      getDataProvider(SAMPLES_SOURCES, SAMPLES_RESOURCES),
-                      Object[].class);
+    static Stream<Arguments> testcases() throws IOException {
+        return Stream.concat(TestCases.find(Path.of("src/test/java/net/nicoulaj/compilecommand/testcases"),
+                                            Path.of("src/test/resources/net/nicoulaj/compilecommand/testcases")),
+                             TestCases.find(Path.of("src/samples/java/net/nicoulaj/compilecommand"),
+                                            Path.of("src/samples/resources/net/nicoulaj/compilecommand")));
     }
 
-    private Object[][] getDataProvider(File sourceDir, File resourceDir) throws IOException {
-        final List<Object[]> data = new ArrayList<Object[]>();
-        final File[] sources = sourceDir.listFiles();
-        if (sources == null) throw new IllegalArgumentException("No source in " + sourceDir);
-        sort(sources);
-        for (File source : sources)
-            if ("java".equals(getExtension(source.toString())))
-                if (!"package-info".equals(getBaseName(source.toString())))
-                    data.add(new Object[]{source, new File(resourceDir, getBaseName(source.toString()))});
-        return data.toArray(new Object[data.size()][]);
-    }
-
-    @Test(dataProvider = "testcases")
-    public void test(File source, File expected) {
-        final Report compilation = JAVAC.compile(source);
+    @ParameterizedTest
+    @MethodSource("testcases")
+    void generatesFile(Path source, Path expected) throws IOException {
+        final Report compilation = JAVAC.compile(source.toFile());
         assertTrue(compilation.isSuccessful(), "compilation failed");
-        assertFalse(compilation.hasErrors(), "compilation has errors");
         assertFalse(compilation.hasWarnings(), "compilation has warnings");
-        assertThat(new File(compilation.getClassesDirectory(), COMPILE_COMMAND_FILE_PATH_DEFAULT)).hasContentEqualTo(expected);
+        assertEquals(readFile(expected),
+                     readFile(compilation.getClassesDirectory().toPath().resolve(COMPILE_COMMAND_FILE_PATH_DEFAULT)));
     }
 }

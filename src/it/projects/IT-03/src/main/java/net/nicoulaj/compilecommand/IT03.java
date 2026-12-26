@@ -1,4 +1,4 @@
-/**
+/*
  * Hotspot compile command annotations - http://compile-command-annotations.nicoulaj.net
  * Copyright © 2014-2019 Hotspot compile command annotations contributors
  *
@@ -14,19 +14,36 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import net.nicoulaj.compilecommand.ITAssert
+package net.nicoulaj.compilecommand;
 
-try {
-    helper = new ITAssert(basedir, localRepositoryPath, context)
+import net.nicoulaj.compilecommand.annotations.*;
 
-    // Check hotspot_compiler file
-    helper.assertFileIsNotEmpty("target/classes/my-compile-command-file")
+@Quiet
+public class IT03 {
 
-    // Check startup traces
-    helper.assertBuildLogDoesNotContain(": unrecognized line")
-    helper.assertBuildLogContains(": inline net/nicoulaj/compilecommand/IT04.<init>")
+    @Exclude
+    public IT03() {
+    }
 
-} catch (Exception e) {
-    System.err.println(e.getMessage())
-    return false;
+    public static void main(String... args) {
+        for (int i = 0; i < 100000; i++) {
+            final IT03 it = new IT03();
+            it.method01();
+            it.method02();
+        }
+    }
+
+    @Print
+    @Log
+    @Options({
+        "Vectorize",
+        "PrintIntrinsics",
+        "BlockLayoutByFrequency"
+    })
+    private void method01() {
+    }
+
+    @Option("Vectorize")
+    private void method02() {
+    }
 }

@@ -16,11 +16,11 @@
  */
 package net.nicoulaj.compilecommand;
 
-import org.apache.commons.io.FileUtils;
-
 import java.io.File;
 import java.nio.charset.Charset;
+import java.nio.file.Files;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * Utility for integration test asserts..
@@ -69,7 +69,8 @@ public final class ITAssert {
      * @throws Exception if the build log could not be open.
      */
     public String getFileContent(String path) throws Exception {
-        return FileUtils.readFileToString(new File(baseDirectory, path));
+        // The build log contains the output of forked JVMs, in the default charset.
+        return new String(Files.readAllBytes(new File(baseDirectory, path).toPath()), Charset.defaultCharset());
     }
 
     /**
@@ -114,7 +115,7 @@ public final class ITAssert {
         final File file = new File(baseDirectory, path);
         if (!file.isFile())
             throw new Exception("The file " + path + " is missing or not a file.");
-        else if (FileUtils.readFileToString(file).length() == 0)
+        else if (file.length() == 0)
             throw new Exception("The file " + path + " is empty.");
     }
 
@@ -126,7 +127,7 @@ public final class ITAssert {
      * @throws Exception if conditions are not fulfilled.
      */
     public void assertFileContains(String path, String search) throws Exception {
-        if (!FileUtils.readFileToString(new File(baseDirectory, path), Charset.defaultCharset()).contains(search))
+        if (!getFileContent(path).contains(search))
             throw new Exception(path + " does not contain '" + search + "'.");
     }
 
@@ -141,6 +142,17 @@ public final class ITAssert {
     }
 
     /**
+     * Assert a part of the project build log matches the given regular expression.
+     *
+     * @param regex the regular expression to search in the build log.
+     * @throws Exception if conditions are not fulfilled.
+     */
+    public void assertBuildLogMatches(String regex) throws Exception {
+        if (!Pattern.compile(regex).matcher(getBuildLog()).find())
+            throw new Exception(BUILD_LOG_FILE + " does not match '" + regex + "'.");
+    }
+
+    /**
      * Assert the file does not contain the given search.
      *
      * @param path   the path to the file relative to {@link #baseDirectory}.
@@ -148,7 +160,7 @@ public final class ITAssert {
      * @throws Exception if conditions are not fulfilled.
      */
     public void assertFileDoesNotContain(String path, String search) throws Exception {
-        if (FileUtils.readFileToString(new File(baseDirectory, path), Charset.defaultCharset()).contains(search))
+        if (getFileContent(path).contains(search))
             throw new Exception(path + " contains '" + search + "'.");
     }
 

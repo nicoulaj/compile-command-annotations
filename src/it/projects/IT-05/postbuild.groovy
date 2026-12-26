@@ -19,16 +19,8 @@ import net.nicoulaj.compilecommand.ITAssert
 try {
     helper = new ITAssert(basedir, localRepositoryPath, context)
 
-    // Check hotspot_compiler file
-    helper.assertFileIsNotEmpty("target/classes/META-INF/hotspot_compiler")
-
-    // Check startup traces
-    helper.assertBuildLogDoesNotContain(": unrecognized line")
-    helper.assertBuildLogDoesNotContain(": exclude net/nicoulaj/compilecommand/IT03.<init>")
-
-    // Check PrintInlining/LogCompilation traces
-    helper.assertBuildLogContains("net.nicoulaj.compilecommand.IT03::<init> (5 bytes)")
-    helper.assertBuildLogContains("Compiled method")
+    // Check build traces
+    helper.assertBuildLogContains("Failed writing compiler command file at META-INF/hotspot_compiler: aaaaaaaaaaaaaaaaaaaaaaaaaaa")
 
 } catch (Exception e) {
     System.err.println(e.getMessage())

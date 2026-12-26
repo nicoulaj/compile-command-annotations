@@ -23,7 +23,7 @@ try {
     helper.assertFileIsNotEmpty("target/classes/META-INF/hotspot_compiler")
 
     // Check startup traces
-    helper.assertBuildLogDoesNotContain(": unrecognized line")
+    helper.assertBuildLogDoesNotContain("An error occurred during parsing")
     helper.assertBuildLogContains(": inline net/nicoulaj/compilecommand/IT01.<init>")
     helper.assertBuildLogContains(": inline net/nicoulaj/compilecommand/IT01.method01")
     helper.assertBuildLogContains(": inline net/nicoulaj/compilecommand/IT01.method02")
