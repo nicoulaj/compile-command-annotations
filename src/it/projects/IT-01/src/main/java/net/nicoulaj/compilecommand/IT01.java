@@ -19,7 +19,9 @@ package net.nicoulaj.compilecommand;
 import net.nicoulaj.compilecommand.annotations.Inline;
 
 import java.io.Serializable;
+import java.util.AbstractMap.SimpleEntry;
 import java.util.List;
+import java.util.Map;
 
 import static java.util.Arrays.asList;
 
@@ -42,6 +44,8 @@ public class IT01 {
             it.method08("test");
             it.method09(true, (short) 0, (int) 0, (long) 0, (float) 0, (double) 0, (char) 0, (byte) 0);
             it.method10(true, (short) 0, (int) 0, (long) 0, (float) 0, (double) 0, (char) 0, (byte) 0);
+            it.method11(new SimpleEntry<String, String>("a", "b"));
+            it.new Inner(0);
         }
     }
 
@@ -99,5 +103,16 @@ public class IT01 {
                           Double arg6,
                           Character arg7,
                           Byte arg8) {
+    }
+
+    @Inline
+    private void method11(Map.Entry<String, String> arg1) {
+    }
+
+    class Inner {
+
+        @Inline
+        Inner(int arg1) {
+        }
     }
 }

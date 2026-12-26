@@ -48,6 +48,8 @@ try {
     helper.assertBuildLogContains("net.nicoulaj.compilecommand.IT01::method08 (2 bytes)   force inline by Compile")
     helper.assertBuildLogContains("net.nicoulaj.compilecommand.IT01::method09 (1 bytes)   force inline by Compile")
     helper.assertBuildLogContains("net.nicoulaj.compilecommand.IT01::method10 (1 bytes)   force inline by Compile")
+    helper.assertBuildLogContains("net.nicoulaj.compilecommand.IT01::method11 (1 bytes)   force inline by Compile")
+    helper.assertBuildLogMatches(/IT01.Inner::<init> \(\d+ bytes\) +force inline by Compile/)
 
 } catch (Exception e) {
     System.err.println(e.getMessage())

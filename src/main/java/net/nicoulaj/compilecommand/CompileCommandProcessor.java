@@ -23,15 +23,15 @@ import javax.annotation.processing.Processor;
 import javax.annotation.processing.RoundEnvironment;
 import javax.lang.model.SourceVersion;
 import javax.lang.model.element.Element;
+import javax.lang.model.element.ElementKind;
 import javax.lang.model.element.ExecutableElement;
+import javax.lang.model.element.Modifier;
+import javax.lang.model.element.NestingKind;
 import javax.lang.model.element.TypeElement;
 import javax.lang.model.element.VariableElement;
 import javax.lang.model.type.ArrayType;
-import javax.lang.model.type.NoType;
-import javax.lang.model.type.PrimitiveType;
 import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.SimpleElementVisitor6;
-import javax.lang.model.util.SimpleTypeVisitor6;
 import javax.lang.model.util.Types;
 import javax.tools.Diagnostic;
 import javax.tools.FileObject;
@@ -227,46 +227,42 @@ public final class CompileCommandProcessor extends AbstractProcessor {
     }
 
     private String getSignature(ExecutableElement element) {
-        final Types types = processingEnv.getTypeUtils();
-        final StringBuilder sb = new StringBuilder("(");
+        final StringBuilder sb = new StringBuilder("(").append(getImplicitParameters(element));
         for (VariableElement p : element.getParameters())
-            sb.append(getSignature(types.erasure(p.asType())));
+            sb.append(getSignature(p.asType()));
         return sb.append(")")
-                 .append(getSignature(types.erasure(element.getReturnType())))
+                 .append(getSignature(element.getReturnType()))
                  .toString();
     }
 
+    /** The parameters javac adds before the declared ones: they are part of the signature seen by the JVM. */
+    private String getImplicitParameters(ExecutableElement element) {
+        if (element.getKind() != ElementKind.CONSTRUCTOR)
+            return "";
+        final TypeElement type = (TypeElement) element.getEnclosingElement();
+        if (type.getKind() == ElementKind.ENUM)
+            return "Ljava.lang.String;I"; // name and ordinal
+        if (type.getNestingKind() == NestingKind.MEMBER && !type.getModifiers().contains(Modifier.STATIC))
+            return "L" + getDescriptor((TypeElement) type.getEnclosingElement()) + ";"; // enclosing instance
+        return "";
+    }
+
     private String getSignature(TypeMirror type) {
-        return type.accept(new SimpleTypeVisitor6<String, Void>() {
-
-            @Override
-            public String visitPrimitive(final PrimitiveType t, final Void dummy) {
-                final String type = t.toString();
-                if ("boolean".equals(type)) return "Z";
-                if ("short".equals(type)) return "S";
-                if ("int".equals(type)) return "I";
-                if ("long".equals(type)) return "J";
-                if ("float".equals(type)) return "F";
-                if ("double".equals(type)) return "D";
-                if ("char".equals(type)) return "C";
-                if ("byte".equals(type)) return "B";
-                return super.visitPrimitive(t, dummy);
-            }
-
-            @Override public String visitNoType(final NoType t, final Void aVoid) {
-                return "V";
-            }
-
-            @Override
-            public String visitArray(final ArrayType t, final Void aVoid) {
-                return "[" + getSignature(t.getComponentType());
-            }
-
-            @Override
-            protected String defaultAction(final TypeMirror e, final Void aVoid) {
-                return "L" + e.toString() + ";";
-            }
-        }, null);
+        switch (type.getKind()) {
+            case BOOLEAN: return "Z";
+            case BYTE: return "B";
+            case CHAR: return "C";
+            case DOUBLE: return "D";
+            case FLOAT: return "F";
+            case INT: return "I";
+            case LONG: return "J";
+            case SHORT: return "S";
+            case VOID: return "V";
+            case ARRAY: return "[" + getSignature(((ArrayType) type).getComponentType());
+            default:
+                final Types types = processingEnv.getTypeUtils();
+                return "L" + getDescriptor((TypeElement) types.asElement(types.erasure(type))) + ";";
+        }
     }
 
     private void addLine(Line line, Element element) {

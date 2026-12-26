@@ -1,0 +1,37 @@
+/*
+ * compile-command-annotations - https://github.com/nicoulaj/compile-command-annotations
+ * Copyright © 2014-2026 compile-command-annotations contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package net.nicoulaj.compilecommand.testcases;
+
+import net.nicoulaj.compilecommand.annotations.Inline;
+
+import java.util.List;
+import java.util.Map;
+
+/** Nested classes in signatures. */
+public class Test25 {
+
+    @Inline
+    public Nested method01(Map.Entry<String, Nested> arg1, Nested.Deeper[] arg2, List<Nested> arg3) {
+        return null;
+    }
+
+    static class Nested {
+
+        static class Deeper {
+        }
+    }
+}

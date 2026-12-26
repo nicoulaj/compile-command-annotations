@@ -1,0 +1,5 @@
+inline net.nicoulaj.compilecommand.testcases.Test27$Enum::<init> (Ljava.lang.String;II)V
+inline net.nicoulaj.compilecommand.testcases.Test27$Inner$Deeper::<init> (Lnet.nicoulaj.compilecommand.testcases.Test27$Inner;)V
+inline net.nicoulaj.compilecommand.testcases.Test27$Inner::<init> (Lnet.nicoulaj.compilecommand.testcases.Test27;I)V
+inline net.nicoulaj.compilecommand.testcases.Test27$Interface$ImplicitlyStatic::<init> (I)V
+inline net.nicoulaj.compilecommand.testcases.Test27$Nested::<init> (I)V
