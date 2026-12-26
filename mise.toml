@@ -15,6 +15,30 @@ run = "mvn test"
 description = "Integration tests, optionally filtered: mise run it 'IT-01/pom.xml'"
 run = "mvn verify -Dinvoker.test={{arg(name='projects', default='*/pom.xml')}}"
 
+[tasks.compatibility]
+description = "Test the jar with an old Java version, which can not run the build: mise run compatibility temurin-8"
+usage = 'arg "<java>" help="Java version, as known by mise"'
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+mvn -q -B clean package -DskipTests
+jar=$(ls "$PWD"/target/compile-command-annotations-*.jar)
+classes=target/compatibility
+mkdir -p "$classes"
+old() { mise exec "java@$usage_java" -- "$@"; }
+old java -version
+# Processors are found without -processor by these versions.
+old javac -cp "$jar" -d "$classes" src/it/projects/IT-01/src/main/java/net/nicoulaj/compilecommand/IT01.java
+log=$(old java -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining "-XX:CompileCommandFile=$classes/META-INF/hotspot_compiler" \
+  -cp "$classes" net.nicoulaj.compilecommand.IT01)
+status=0
+for method in 'IT01::<init>' 'IT01$Inner::<init>' 'IT01::method'{01,02,03,04,05,06,07,08,09,10,11}; do
+  grep -qF "$method" <(grep 'force inline by Compile' <<< "$log") || { echo "ERROR: $method is not inlined" >&2; status=1; }
+done
+[[ $status == 0 ]] && echo "All methods are inlined"
+exit $status
+'''
+
 [tasks.site]
 description = "Generate the documentation site in target/site"
 run = "mvn verify site -DskipTests"
