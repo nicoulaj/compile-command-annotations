@@ -23,7 +23,11 @@ public class Sample_04_Options {
     // This sample demonstrates how to use compiler options.
     //
     // To list available options:
-    //   $ java -XX:+UnlockDiagnosticVMOptions -XX:+PrintFlagsFinal -version | grep C2
+    //   $ java -XX:CompileCommand=help
+    //
+    // Since Java 22, the JVM does not start if an option is not in this list. Since Java 25, it does not start either if
+    // a diagnostic option, like PrintIntrinsics, is used without -XX:+UnlockDiagnosticVMOptions. The annotation processor
+    // warns about these.
     //
     // To run:
     //   $ mvn clean test
@@ -38,9 +42,10 @@ public class Sample_04_Options {
     public static void main(String... args) {
     }
 
-    @Options({"UseSuperWord",
+    @SuppressWarnings("compile-command") // -XX:+UnlockDiagnosticVMOptions is used, see above.
+    @Options({"Vectorize",
               "PrintIntrinsics",
-              "EliminateAutoBox"})
+              "BlockLayoutByFrequency"})
     private static void method01() {
     }
 }
