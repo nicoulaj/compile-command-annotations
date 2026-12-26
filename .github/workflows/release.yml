@@ -94,6 +94,3 @@ jobs:
         tag: ${{ github.ref_name }}
         version: ${{ github.ref_name }}
         commitish: ${{ github.ref }}
-        # Release Drafter 8.0.0 fails with 50 direct commits or more and a recently merged pull request: start after the
-        # commits made before version 2. Remove once 2.0.0 is released.
-        from: 10271a3a69a1d72084227626a07fb7e7784f7b54
