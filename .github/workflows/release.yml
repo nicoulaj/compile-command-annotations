@@ -1,0 +1,96 @@
+name: 🚀 Release
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+*'
+  workflow_dispatch: # publishes a snapshot
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+
+  verify:
+    name: 🔎 Verify
+    if: github.repository == 'nicoulaj/compile-command-annotations'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+    - name: 📥 Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: 🧰 Install Java and Maven
+      uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+      with:
+        version: 2026.12.16
+        cache: false
+
+    - name: 🏷️ Check version
+      env:
+        IS_TAG: ${{ github.ref_type == 'tag' }}
+      run: |
+        version=$(mvn -q -B help:evaluate -Dexpression=project.version -DforceStdout)
+        echo "Project version: $version"
+        if [[ "$IS_TAG" == true ]]; then
+          [[ "$version" == "$GITHUB_REF_NAME" ]] || { echo "::error::Tag $GITHUB_REF_NAME does not match project version $version"; exit 1; }
+        else
+          [[ "$version" == *-SNAPSHOT ]] || { echo "::error::Only snapshots can be published manually, push a tag to release $version"; exit 1; }
+        fi
+
+    - name: 🏗️ Build and test
+      run: mvn -V -B -Dstyle.color=always clean verify
+
+  publish:
+    name: 🚀 Publish to Maven Central
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The credentials are secrets of this environment, which only accepts master and version tags. See CONTRIBUTING.md.
+    environment: maven-central
+    permissions:
+      contents: read
+    steps:
+    - name: 📥 Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: 🧰 Install Java and Maven
+      uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+      with:
+        version: 2026.12.16
+        cache: false
+
+    - name: 🔏 Sign and upload
+      env:
+        CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+        CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+        MAVEN_GPG_KEY: ${{ secrets.MAVEN_GPG_KEY }}
+        MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+      run: mvn -V -B -Dstyle.color=always -s .github/maven-settings.xml clean deploy -Prelease -DskipTests -Dgpg.signer=bc
+
+  notes:
+    name: 📝 Finalize release notes
+    needs: publish
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # to update the draft release
+      pull-requests: read # to list the merged pull requests
+    steps:
+    - name: 📝 Update draft release
+      uses: release-drafter/release-drafter@219950ee989b0cc9e6515de35a006bb6686309b7 # v8.0.0
+      with:
+        name: ${{ github.ref_name }}
+        tag: ${{ github.ref_name }}
+        version: ${{ github.ref_name }}
+        commitish: ${{ github.ref }}
