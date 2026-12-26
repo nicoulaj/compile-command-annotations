@@ -1,73 +1,150 @@
-name: build
+name: 🏗️ Build
 
 on:
   push:
-    branches: [ master ]
+    branches:
+      - master
+  # Never use pull_request_target or workflow_run here: unlike pull_request, they expose secrets to code from forks.
   pull_request:
-    branches: [ master ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
 
+  lint:
+    name: 🛡️ Lint workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - name: 📥 Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: 📌 Check actions are pinned to an exact version
+      run: |
+        pattern='uses: ([^/ ]+/[^/@ ]+)[^@ ]*@([0-9a-f]{40}) # (v[0-9]+\.[0-9]+\.[0-9]+)$'
+        status=0
+        while IFS=: read -r file line text; do
+          if [[ "$text" =~ $pattern ]]; then
+            repo=${BASH_REMATCH[1]} sha=${BASH_REMATCH[2]} version=${BASH_REMATCH[3]}
+            # The last line is the commit, for both annotated and lightweight tags.
+            actual=$(git ls-remote "https://github.com/$repo" "refs/tags/$version" "refs/tags/$version^{}" | tail -n 1 | cut -f 1)
+            [[ "$sha" == "$actual" ]] && continue
+            echo "::error file=$file,line=$line::$repo $version is commit '$actual', not $sha"
+          else
+            echo "::error file=$file,line=$line::Expected 'uses: owner/action@<commit> # vX.Y.Z'"
+          fi
+          status=1
+        done < <(grep -rnE '^[ -]*uses:' .github/workflows)
+        exit $status
+
+    - name: 🌈 Run zizmor
+      uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+      with:
+        advanced-security: false
+        persona: pedantic
+
+  build:
     strategy:
       fail-fast: false
       matrix:
-        os: [ 'ubuntu-latest', 'windows-latest', 'macos-latest' ]
-        java: [ '8', '9', '10', '11', '12', '13', '14' ]
+        os: [ ubuntu-latest ]
+        java: [ '17', '21', '25', '27' ]
+        maven: [ '3.9.16' ]
+        include:
+          # Reference versions, must be the ones in mise.toml.
+          - { os: ubuntu-latest, java: '17', maven: '3.9.16', reference: true, coverage: true }
+          - { os: windows-latest, java: '17', maven: '3.9.16', reference: true }
+          - { os: macos-latest, java: '17', maven: '3.9.16', reference: true }
+          - { os: ubuntu-latest, java: '17', maven: '3.9.0' }
+          - { os: ubuntu-latest, java: '25', maven: '3.10.3' }
+          # Not supported yet, allowed to fail.
+          - { os: ubuntu-latest, java: '25', maven: '4.0.0-rc-7', experimental: true }
 
+    name: ${{ matrix.experimental && '🧪' || '☕' }} ${{ matrix.os }} - Java ${{ matrix.java }} - Maven ${{ matrix.maven }}
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.experimental == true }}
+    timeout-minutes: 30
 
-    name: ${{ matrix.os }} / java ${{ matrix.java }}
+    env:
+      MISE_JAVA_VERSION: temurin-${{ matrix.java }}
+      MISE_MAVEN_VERSION: ${{ matrix.maven }}
 
     steps:
-    - name: Checkout
-      uses: actions/checkout@v2
+    - name: 📥 Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
 
-    - name: Setup cache
-      uses: actions/cache@v2
+    - name: 🧰 Install Java and Maven
+      uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+      with:
+        version: 2026.12.16
+
+    - name: 🔗 Check versions are in sync with mise.toml
+      if: matrix.reference
+      shell: bash
+      run: |
+        status=0
+        check() {
+          local expected
+          expected=$(mise config get -f mise.toml "tools.$1")
+          if [[ "$2" != "$expected" ]]; then
+            echo "::error file=.github/workflows/build.yml::$1 is '$2' in the build matrix but '$expected' in mise.toml"
+            status=1
+          fi
+        }
+        check java "$MISE_JAVA_VERSION"
+        check maven "$MISE_MAVEN_VERSION"
+        exit $status
+
+    - name: 📦 Cache Maven repository
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.m2/repository
-        key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+        key: ${{ runner.os }}-maven-${{ matrix.maven }}-${{ hashFiles('**/pom.xml') }}
         restore-keys: |
-          ${{ runner.os }}-maven-
+          ${{ runner.os }}-maven-${{ matrix.maven }}-
 
-    - name: Setup JDK
-      uses: joschi/setup-jdk@v2
+    - name: 🏗️ Build and test
+      shell: bash
+      run: mvn -V -B -Dstyle.color=always clean verify
+
+    - name: 📊 Upload code coverage
+      if: matrix.coverage
+      continue-on-error: true
+      uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
       with:
-        java-version: ${{ matrix.java }}
+        token: ${{ secrets.CODECOV_TOKEN }}
+        files: target/site/jacoco/jacoco.xml
+        disable_search: true
 
-    - name: Build
-      run: mvn --batch-mode verify
-
-    - name: Archive integration test logs
-      uses: actions/upload-artifact@v2
-      if: failure()
+  compatibility:
+    name: 🕰️ Java ${{ matrix.java }} runtime
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        java: [ '8', '11' ] # supported by the library, but not by the build
+    steps:
+    - name: 📥 Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
-        name: failed integration test logs on ${{ matrix.os }} / java ${{ matrix.java }}
-        path: ./target/it/tests/*/build.log
+        persist-credentials: false
 
-    - name: Upload unit test coverage reports
-      uses: codecov/codecov-action@v1
+    - name: 🧰 Install Java and Maven
+      uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
+      with:
+        version: 2026.12.16
+
+    - name: 🕰️ Test the jar
       env:
-        OS: ${{ matrix.os }}
-        JAVA_VERSION: ${{ matrix.java }}
-      with:
-        file: ./target/site/jacoco/jacoco.xml
-        flags: unit
-        env_vars: OS,JAVA_VERSION
-
-    - name: Upload integration test coverage reports
-      uses: codecov/codecov-action@v1
-      env:
-        OS: ${{ matrix.os }}
-        JAVA_VERSION: ${{ matrix.java }}
-      with:
-        file: ./target/site/jacoco-it/jacoco.xml
-        flags: integration
-        env_vars: OS,JAVA_VERSION
-
-    - name: Publish snapshot to Github Packages repository
-      if: github.event_name == 'push' && github.ref == 'refs/heads/master' && matrix.os == 'ubuntu-latest' && matrix.java == '8'
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-      run: mvn --batch-mode deploy -DaltDeploymentRepository=github::default::https://maven.pkg.github.com/nicoulaj -DskipTests
+        JAVA: temurin-${{ matrix.java }}
+      run: mise run compatibility "$JAVA"

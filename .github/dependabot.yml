@@ -1,8 +1,36 @@
 version: 2
 updates:
-- package-ecosystem: maven
-  directory: "/"
-  schedule:
-    interval: daily
-    time: "04:00"
-  open-pull-requests-limit: 10
+
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      dependencies:
+        dependency-type: production
+      build:
+        dependency-type: development
+    ignore:
+      # Pre-releases for Maven 4.
+      - dependency-name: 'org.apache.maven.plugins:*'
+        versions: [ '>= 4.0.0-alpha, < 4.0.0' ]
+      - dependency-name: 'org.apache.maven.plugin-tools:*'
+        versions: [ '>= 4.0.0-alpha, < 4.0.0' ]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      actions:
+        patterns: [ '*' ]
