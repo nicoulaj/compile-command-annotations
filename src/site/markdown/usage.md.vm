@@ -107,8 +107,8 @@ Be careful, **the JVM may not start** with a file containing:
 Warnings
 --------
 
-The annotation processor warns about diagnostic options, and about contradictory annotations like `@Inline` with
-`@DontInline`. To disable these warnings for a method or a class:
+The annotation processor warns about diagnostic options, and about methods with more than one of `@Inline`, `@DontInline`,
+`@Exclude` and `@CompileOnly`, because the JVM does not define the behavior in this case. To disable these warnings for a method or a class:
 
     @SuppressWarnings("compile-command")
 

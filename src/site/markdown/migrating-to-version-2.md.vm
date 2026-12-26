@@ -51,7 +51,7 @@ now take effect, so **check the performance of your program again** if you annot
 New warnings
 ------------
 
-The annotation processor warns about contradictory annotations, and about options which can prevent recent JVMs from
+The annotation processor warns about annotations which should not be used together, and about options which can prevent recent JVMs from
 starting. See [Warnings](./usage.html) if you use `-Werror`.
 
 

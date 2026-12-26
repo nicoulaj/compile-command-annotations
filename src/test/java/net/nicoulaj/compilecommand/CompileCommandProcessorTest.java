@@ -77,9 +77,12 @@ class CompileCommandProcessorTest {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
-            "@Inline @DontInline                      | @Inline and @DontInline are contradictory",
-            "@Inline @Exclude                         | @Inline and @Exclude are contradictory",
-            "@Exclude @CompileOnly                    | @CompileOnly and @Exclude are contradictory",
+            "@CompileOnly @DontInline                 | @CompileOnly and @DontInline should not be used together",
+            "@CompileOnly @Exclude                    | @CompileOnly and @Exclude should not be used together",
+            "@CompileOnly @Inline                     | @CompileOnly and @Inline should not be used together",
+            "@DontInline @Exclude                     | @DontInline and @Exclude should not be used together",
+            "@DontInline @Inline                      | @DontInline and @Inline should not be used together",
+            "@Exclude @Inline                         | @Exclude and @Inline should not be used together",
             "@Option(\"PrintInlining\")                | Option PrintInlining requires -XX:+UnlockDiagnosticVMOptions",
             "@Option(\"PrintInlining=true\")           | Option PrintInlining requires -XX:+UnlockDiagnosticVMOptions",
             "@Option(\"intx RepeatCompilation 5\")     | Option RepeatCompilation requires -XX:+UnlockDiagnosticVMOptions",
@@ -98,7 +101,7 @@ class CompileCommandProcessorTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "@DontInline @Exclude", "@Inline @CompileOnly", "@Inline @Option(\"Vectorize\") @Print @Log" })
+    @ValueSource(strings = { "@CompileOnly @Print", "@Inline @Option(\"Vectorize\") @Print @Log" })
     void doesNotWarn(String annotations, @TempDir Path directory) throws IOException {
         final Report compilation = compileMethod(annotations, directory);
         assertTrue(compilation.isSuccessful(), "compilation failed");

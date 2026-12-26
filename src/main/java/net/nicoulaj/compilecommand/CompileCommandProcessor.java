@@ -146,9 +146,13 @@ public final class CompileCommandProcessor extends AbstractProcessor {
         processPrint(roundEnv);
         processQuiet(roundEnv);
 
-        checkConflict(roundEnv, Inline.class, DontInline.class);
-        checkConflict(roundEnv, Inline.class, Exclude.class);
+        // According to java -XX:CompileCommand=help, the behavior is undefined if they are applied to the same method.
+        checkConflict(roundEnv, CompileOnly.class, DontInline.class);
         checkConflict(roundEnv, CompileOnly.class, Exclude.class);
+        checkConflict(roundEnv, CompileOnly.class, Inline.class);
+        checkConflict(roundEnv, DontInline.class, Exclude.class);
+        checkConflict(roundEnv, DontInline.class, Inline.class);
+        checkConflict(roundEnv, Exclude.class, Inline.class);
 
         if (!roundEnv.processingOver())
             return true;
@@ -243,7 +247,7 @@ public final class CompileCommandProcessor extends AbstractProcessor {
     private void checkConflict(RoundEnvironment roundEnv, Class<? extends Annotation> first, Class<? extends Annotation> second) {
         for (Element element : roundEnv.getElementsAnnotatedWith(first))
             if (element.getAnnotation(second) != null)
-                warn(element, "@%s and @%s are contradictory", first.getSimpleName(), second.getSimpleName());
+                warn(element, "@%s and @%s should not be used together, the behavior of the JVM is undefined", first.getSimpleName(), second.getSimpleName());
     }
 
     private void processSimpleMethodAnnotation(final Class<? extends Annotation> clazz, RoundEnvironment roundEnv) {
