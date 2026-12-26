@@ -17,14 +17,18 @@
 package net.nicoulaj.compilecommand;
 
 import net.nicoulaj.compilecommand.JavaCompilationTester.Report;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.stream.Stream;
 
+import static java.util.Collections.singletonList;
 import static net.nicoulaj.compilecommand.CompileCommandProcessor.COMPILE_COMMAND_FILE_PATH_DEFAULT;
 import static net.nicoulaj.compilecommand.TestCases.readFile;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -54,6 +58,16 @@ class CompileCommandProcessorTest {
         assertTrue(compilation.isSuccessful(), "compilation failed");
         assertFalse(compilation.hasWarnings(), "compilation has warnings");
         assertEquals(readFile(expected),
+                     readFile(compilation.getClassesDirectory().toPath().resolve(COMPILE_COMMAND_FILE_PATH_DEFAULT)));
+    }
+
+    @Test
+    void supportsQuietPackage(@TempDir Path directory) throws IOException {
+        final Path source = Files.write(directory.resolve("package-info.java"),
+                                        singletonList("@net.nicoulaj.compilecommand.annotations.Quiet package test;"));
+        final Report compilation = JAVAC.compile(source.toFile());
+        assertTrue(compilation.isSuccessful(), "compilation failed");
+        assertEquals("quiet",
                      readFile(compilation.getClassesDirectory().toPath().resolve(COMPILE_COMMAND_FILE_PATH_DEFAULT)));
     }
 }

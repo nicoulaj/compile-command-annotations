@@ -27,6 +27,7 @@ import javax.lang.model.element.ElementKind;
 import javax.lang.model.element.ExecutableElement;
 import javax.lang.model.element.Modifier;
 import javax.lang.model.element.NestingKind;
+import javax.lang.model.element.PackageElement;
 import javax.lang.model.element.TypeElement;
 import javax.lang.model.element.VariableElement;
 import javax.lang.model.type.ArrayType;
@@ -193,6 +194,12 @@ public final class CompileCommandProcessor extends AbstractProcessor {
     private void processQuiet(RoundEnvironment roundEnv) {
         for (Element element : roundEnv.getElementsAnnotatedWith(Quiet.class))
             addLine(element.accept(new SimpleElementVisitor6<Line, RoundEnvironment>() {
+                @Override
+                public Line visitPackage(PackageElement e, RoundEnvironment roundEnvironment)
+                {
+                    return new Line("quiet", e.getQualifiedName().toString(), Quiet.class);
+                }
+
                 @Override
                 public Line visitType(TypeElement e, RoundEnvironment roundEnvironment)
                 {
