@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 
-    checksum-maven-plugin - https://github.com/nicoulaj/checksum-maven-plugin
-    Copyright © 2010-2026 checksum-maven-plugin contributors
+    compile-command-annotations - https://github.com/nicoulaj/compile-command-annotations
+    Copyright © 2014-2026 compile-command-annotations contributors
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.

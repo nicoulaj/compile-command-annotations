@@ -1,6 +1,6 @@
-/**
- * Hotspot compile command annotations - http://compile-command-annotations.nicoulaj.net
- * Copyright © 2014-2019 Hotspot compile command annotations contributors
+/*
+ * compile-command-annotations - https://github.com/nicoulaj/compile-command-annotations
+ * Copyright © 2014-2026 compile-command-annotations contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.

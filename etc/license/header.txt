@@ -1,4 +1,4 @@
-${project.name} - ${project.url}
+${project.name} - https://github.com/nicoulaj/compile-command-annotations
 Copyright © ${project.inceptionYear}-${year} ${project.name} contributors
 
 Licensed under the Apache License, Version 2.0 (the "License");
