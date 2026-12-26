@@ -72,5 +72,6 @@ To release version `X.Y.Z`:
    updates the draft GitHub release. Do not push to `master` until step 4 is done, this would change the draft.
 3. Check the deployment on <https://central.sonatype.com/publishing/deployments> and publish it.
 4. Review and publish the draft GitHub release. This also deploys the documentation to GitHub Pages.
+5. After releasing 2.0.0, remove the temporary `from` input of Release Drafter in `release-drafter.yml` and `release.yml`.
 
 To publish a snapshot, run the `Release` workflow manually on `master`.
