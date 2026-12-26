@@ -70,6 +70,7 @@
               <executable>java</executable>
               <arguments>
                 <argument>-XX:+UnlockDiagnosticVMOptions</argument>
+                <argument>-Xbatch</argument> <!-- wait for compilations, or the program can end before them -->
                 <argument>-XX:+PrintInlining</argument>
                 <argument>-XX:CompileCommandFile=${project.build.outputDirectory}/META-INF/hotspot_compiler</argument>
                 <argument>-classpath</argument>

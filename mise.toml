@@ -29,7 +29,7 @@ old() { mise exec "java@$usage_java" -- "$@"; }
 old java -version
 # Processors are found without -processor by these versions.
 old javac -cp "$jar" -d "$classes" src/it/projects/IT-01/src/main/java/net/nicoulaj/compilecommand/IT01.java
-log=$(old java -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining "-XX:CompileCommandFile=$classes/META-INF/hotspot_compiler" \
+log=$(old java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining "-XX:CompileCommandFile=$classes/META-INF/hotspot_compiler" \
   -cp "$classes" net.nicoulaj.compilecommand.IT01)
 status=0
 for method in 'IT01::<init>' 'IT01$Inner::<init>' 'IT01::method'{01,02,03,04,05,06,07,08,09,10,11}; do
