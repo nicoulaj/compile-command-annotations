@@ -20,6 +20,7 @@ import net.nicoulaj.compilecommand.annotations.Options;
 
 public class Test20 {
 
+    @SuppressWarnings("compile-command")
     @Options({"UseSuperWord=true",
               "PrintIntrinsics=true",
               "EliminateAutoBox=true"})

@@ -41,6 +41,7 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.lang.annotation.Annotation;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
@@ -66,6 +67,23 @@ public final class CompileCommandProcessor extends AbstractProcessor {
     public static final String COMPILE_COMMAND_FILE_PATH_DEFAULT = "META-INF/hotspot_compiler";
 
     public static final String COMPILE_COMMAND_INCREMENTAL_OUTPUT_OPTION = "compile.command.incremental.output";
+
+    /** Value of {@link SuppressWarnings} to disable the warnings of this processor. */
+    public static final String SUPPRESS_WARNINGS = "compile-command";
+
+    /** Options which prevent the JVM from starting without -XX:+UnlockDiagnosticVMOptions, since Java 25. */
+    private static final Set<String> DIAGNOSTIC_OPTIONS = new HashSet<String>(asList(
+            "controlintrinsic",
+            "incrementalinlineforcecleanup",
+            "printassembly",
+            "printcompilation2",
+            "printinlining",
+            "printintrinsics",
+            "printnmethods",
+            "printoptoassembly",
+            "repeatcompilation",
+            "tracespilling"
+    ));
 
     private String compileCommandsDir;
     private String charset;
@@ -128,6 +146,10 @@ public final class CompileCommandProcessor extends AbstractProcessor {
         processPrint(roundEnv);
         processQuiet(roundEnv);
 
+        checkConflict(roundEnv, Inline.class, DontInline.class);
+        checkConflict(roundEnv, Inline.class, Exclude.class);
+        checkConflict(roundEnv, CompileOnly.class, Exclude.class);
+
         if (!roundEnv.processingOver())
             return true;
 
@@ -177,6 +199,11 @@ public final class CompileCommandProcessor extends AbstractProcessor {
     }
 
     private void processOption(final Element element, String option, RoundEnvironment roundEnv) {
+        // Formats: "Name", "Name=value", "type Name value"
+        for (String word : option.split("[\\s,=]+"))
+            if (DIAGNOSTIC_OPTIONS.contains(word.toLowerCase(Locale.ROOT)))
+                warn(element, "Option %s requires -XX:+UnlockDiagnosticVMOptions, without it Java 25 and later fail to start", word);
+
         addLine(element.accept(new SimpleElementVisitor6<Line, String>() {
 
             @Override
@@ -211,6 +238,12 @@ public final class CompileCommandProcessor extends AbstractProcessor {
                     return new Line("quiet", getDescriptor(e), Quiet.class);
                 }
             }, roundEnv), element);
+    }
+
+    private void checkConflict(RoundEnvironment roundEnv, Class<? extends Annotation> first, Class<? extends Annotation> second) {
+        for (Element element : roundEnv.getElementsAnnotatedWith(first))
+            if (element.getAnnotation(second) != null)
+                warn(element, "@%s and @%s are contradictory", first.getSimpleName(), second.getSimpleName());
     }
 
     private void processSimpleMethodAnnotation(final Class<? extends Annotation> clazz, RoundEnvironment roundEnv) {
@@ -334,6 +367,15 @@ public final class CompileCommandProcessor extends AbstractProcessor {
             if (pw != null)
                 pw.close();
         }
+    }
+
+    private void warn(Element element, String msg, Object... args) {
+        for (Element e = element; e != null; e = e.getEnclosingElement()) {
+            final SuppressWarnings suppressed = e.getAnnotation(SuppressWarnings.class);
+            if (suppressed != null && asList(suppressed.value()).contains(SUPPRESS_WARNINGS))
+                return;
+        }
+        processingEnv.getMessager().printMessage(WARNING, format(msg, args), element);
     }
 
     private void message(Diagnostic.Kind level, String msg, Object... args) {

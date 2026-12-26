@@ -21,14 +21,18 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.stream.Stream;
 
+import static java.util.Arrays.asList;
 import static java.util.Collections.singletonList;
+import static javax.tools.Diagnostic.Kind.WARNING;
 import static net.nicoulaj.compilecommand.CompileCommandProcessor.COMPILE_COMMAND_FILE_PATH_DEFAULT;
 import static net.nicoulaj.compilecommand.TestCases.readFile;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -69,5 +73,43 @@ class CompileCommandProcessorTest {
         assertTrue(compilation.isSuccessful(), "compilation failed");
         assertEquals("quiet",
                      readFile(compilation.getClassesDirectory().toPath().resolve(COMPILE_COMMAND_FILE_PATH_DEFAULT)));
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "@Inline @DontInline                      | @Inline and @DontInline are contradictory",
+            "@Inline @Exclude                         | @Inline and @Exclude are contradictory",
+            "@Exclude @CompileOnly                    | @CompileOnly and @Exclude are contradictory",
+            "@Option(\"PrintInlining\")                | Option PrintInlining requires -XX:+UnlockDiagnosticVMOptions",
+            "@Option(\"PrintInlining=true\")           | Option PrintInlining requires -XX:+UnlockDiagnosticVMOptions",
+            "@Option(\"intx RepeatCompilation 5\")     | Option RepeatCompilation requires -XX:+UnlockDiagnosticVMOptions",
+            "@Options({\"Vectorize\", \"PrintNMethods\"}) | Option PrintNMethods requires -XX:+UnlockDiagnosticVMOptions"
+    })
+    void warns(String annotations, String warning, @TempDir Path directory) throws IOException {
+        final Report compilation = compileMethod(annotations, directory);
+        assertTrue(compilation.isSuccessful(), "compilation failed");
+        assertEquals(1, compilation.getDiagnostics().stream()
+                                   .filter(d -> d.getKind() == WARNING && d.getMessage(null).contains(warning) && d.getLineNumber() == 3)
+                                   .count(), () -> compilation.getDiagnostics().toString());
+
+        final Report suppressed = compileMethod("@SuppressWarnings(\"compile-command\") " + annotations, directory);
+        assertTrue(suppressed.isSuccessful(), "compilation failed");
+        assertFalse(suppressed.hasWarnings(), "compilation has warnings");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "@DontInline @Exclude", "@Inline @CompileOnly", "@Inline @Option(\"Vectorize\") @Print @Log" })
+    void doesNotWarn(String annotations, @TempDir Path directory) throws IOException {
+        final Report compilation = compileMethod(annotations, directory);
+        assertTrue(compilation.isSuccessful(), "compilation failed");
+        assertFalse(compilation.hasWarnings(), "compilation has warnings");
+    }
+
+    private static Report compileMethod(String annotations, Path directory) throws IOException {
+        return JAVAC.compile(Files.write(directory.resolve("Test.java"),
+                                         asList("import net.nicoulaj.compilecommand.annotations.*;",
+                                                "class Test {",
+                                                annotations + " void method() {}",
+                                                "}")).toFile());
     }
 }
